@@ -1,6 +1,5 @@
 from flask import Flask, render_template
-
-from modelo.conexion import conexionbd
+from modelo.conexion.conexionbd import ConexionBD
 
 app = Flask(__name__)
 
@@ -22,12 +21,25 @@ def productos():
 
 @app.route('/conectar_bd', methods=['POST'])
 def conectar_bd():
-    if conexionbd().conectar():
+    bd = ConexionBD()
+    if bd.conectar():
+        bd.desconectar()
         return render_template('index.html', titulo='Home',
-                           mensaje='Bienvenido a la página de inicio')
+                               mensaje='Conexión exitosa a la base de datos')
     else:
         return render_template('errorbd.html', titulo='Error',
-                           mensaje='No se pudo conectar a la base de datos')
+                               mensaje='No se pudo conectar a la base de datos')
+
+@app.route('/verificar_conexion', methods=['POST'])
+def verificar_conexion():
+    bd = ConexionBD()
+    if bd.conectar():
+        bd.desconectar()
+        return render_template('index.html', titulo='Inicio',
+                               mensaje='La conexión con la base de datos está activa y se cerró correctamente.')
+    else:
+        return render_template('errorbd.html', titulo='Error',
+                               mensaje='No se pudo conectar a la base de datos')
 
 if __name__ == '__main__':
-    app.run(debug=True,port=5050,host="0.0.0.0")
+    app.run(debug=True, port=5050, host="0.0.0.0")
